@@ -14,21 +14,18 @@ Why **JaCoCo**?
 
 Add the following imports to the top of your project's `build.sbt` file:
 
-    :::scala
-        import de.johoop.jacoco4sbt._
-        import JacocoPlugin._
+    import de.johoop.jacoco4sbt._
+    import JacocoPlugin._
 
 and the following line to an arbitrary place within the same file:
 
-    :::scala
-        jacoco.settings
+    jacoco.settings
 
 Also, you have to add the plugin dependency to your project's `./project/plugins.sbt` or the global `.sbt/0.13/plugins/build.sbt`:
 
-    :::scala
-        resolvers += "Sonatype Release" at "https://oss.sonatype.org/content/repositories/releases"
+    resolvers += "Sonatype Release" at "https://oss.sonatype.org/content/repositories/releases"
 
-        addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.2")
+    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.2")
 
 Now, you can run your tests simply via **`sbt jacoco:cover`** and will receive a HTML report in the `jacoco/html` subdirectory of your target directory. Or you can run your tests via **`jacoco:test`** and later (as long as you stay in interactive mode) generate a report about them via **`jacoco:report`**.
 
@@ -38,8 +35,7 @@ One caveat though: As you may have noticed, this plugin works in its own configu
 
 One specific example of this is the `parallelExecution` setting, which gets set to `false` in the `test` configuration by the Play framework. However, the Play framework does not know about your using the JaCoCo plugin, of course. So you have to manually set that setting to `false` in the `jacoco` configuration:
 
-    :::scala
-        parallelExecution in jacoco.Config := false
+    parallelExecution in jacoco.Config := false
 
 You can check the value of this setting (or any others) in interactive mode using
 
@@ -49,8 +45,7 @@ You can check the value of this setting (or any others) in interactive mode usin
 
 For integration testing, add the following line to your project's `build.sbt` file:
 
-    :::scala
-        itJacoco.settings
+    itJacoco.settings
 
 This will create an additional configuration `it-jacoco`, which can be used exactly like the `jacoco` configuration, only that it is based on SBT's `it` configuration for integration testing. All the caveats from the section above apply here, too.
 
@@ -104,7 +99,6 @@ All settings have to be defined within the `jacoco` or `it-jacoco` configuration
 
 Here's an example setting (generate the report as xml as well as html):
 
-    :::scala
     jacoco.reportFormats in jacoco.Config := Seq(
       XMLReport(encoding = "utf-8"), 
       ScalaHTMLReport(withBranchCoverage = true))
