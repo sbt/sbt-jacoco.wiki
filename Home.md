@@ -23,7 +23,7 @@ and the following line to an arbitrary place within the same file:
 
 Also, you have to add the plugin dependency to your project's `./project/plugins.sbt` or the global `.sbt/0.13/plugins/build.sbt`:
 
-    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.2")
+    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.3")
 
 Now, you can run your tests simply via **`sbt jacoco:cover`** and will receive a HTML report in the `jacoco/html` subdirectory of your target directory. Or you can run your tests via **`jacoco:test`** and later (as long as you stay in interactive mode) generate a report about them via **`jacoco:report`**.
 
