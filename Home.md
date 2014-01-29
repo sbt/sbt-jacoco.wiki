@@ -1,8 +1,8 @@
 # jacoco4sbt - Code Coverage via JaCoCo from within SBT
 
-This is an **[sbt](https://github.com/harrah/xsbt)** plugin for code coverage analysis via **JaCoCo**.
+This is an **[sbt](https://github.com/sbt/sbt)** plugin for code coverage analysis via [JaCoCo](http://www.eclemma.org/jacoco/).
 
-**[JaCoCo](http://eclemma.org/jacoco/)** is a promising new Java code coverage library currently being developed by the makers of **[EclEmma](http://eclemma.org)** (thanks, guys!). 
+**[JaCoCo](http://eclemma.org/jacoco/)** is a Java code coverage library developed by the makers of **[EclEmma](http://eclemma.org)** (thanks, guys!). 
 
 Why **JaCoCo**?
 
