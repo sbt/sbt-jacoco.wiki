@@ -12,20 +12,15 @@ Why **JaCoCo**?
 
 ## Usage
 
-Add the following imports to the top of your project's `build.sbt` file:
-
-    import de.johoop.jacoco4sbt._
-    import JacocoPlugin._
-
-and the following line to an arbitrary place within the same file:
-
-    jacoco.settings
-
-Also, you have to add the plugin dependency to your project's `./project/plugins.sbt` or the global `.sbt/0.13/plugins/build.sbt`:
+Add the plugin dependency to your project's `project/plugins.sbt` or the global `~/.sbt/0.13/plugins/jacoco4sbt.sbt`:
 
     addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.5")
 
-Now, you can run your tests simply via **`sbt jacoco:cover`** and will receive a HTML report in the `jacoco/html` subdirectory of your target directory. Or you can run your tests via **`jacoco:test`** and later (as long as you stay in interactive mode) generate a report about them via **`jacoco:report`**.
+Add the following your project's `build.sbt` file:
+
+    jacoco.settings
+
+Now, you can run your tests via **`sbt jacoco:cover`** and will receive a HTML report in the `jacoco/html` subdirectory of your target directory. Or you can run your tests via **`jacoco:test`** and later (as long as you stay in interactive mode) generate a report about them via **`jacoco:report`**.
 
 There's also **`jacoco:check`** which will run your tests and save the coverage data for later use, even in non-interactive mode.
 
