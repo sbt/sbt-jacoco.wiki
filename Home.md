@@ -14,7 +14,7 @@ Why **JaCoCo**?
 
 Add the plugin dependency to your project's `project/plugins.sbt` or the global `~/.sbt/0.13/plugins/jacoco4sbt.sbt`:
 
-    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.5")
+    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.6")
 
 Add the following your project's `build.sbt` file:
 
