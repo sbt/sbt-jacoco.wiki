@@ -40,3 +40,51 @@ enablePlugins(JacocoItPlugin)
 | `merge`           | `jacocoMerge`           |
 
 ### Settings
+
+| Old Name                   | New Name                |
+| -------------------------- | ----------------------- |
+| `outputDirectory`          | `jacocoOutputDirectory` |
+| `executionDataFile`        | `jacocoDataFile`        |
+| `reportTitle`              | `jacocoReportSettings`<sup>1</sup> |
+| `reportFormats`            | `jacocoReportSettings`<sup>1</sup> |
+| `sourceTabWidth`           | `jacocoSourceSettings`<sup>2</sup> |
+| `sourceEncoding`           | `jacocoSourceSettings`<sup>2</sup> |
+| `thresholds`               | `jacocoReportSettings`<sup>1</sup> |
+| `includes`                 | `jacocoIncludes`|
+| `excludes`                 | `jacocoExcludes`|
+| `aggregateReportDirectory` | `jacocoAggregateReportDirectory` |
+| `aggregateReportTitle`     | `jacocoAggregateReportSettings`<sup>1</sup> |
+| `aggregateThresholds`      | `jacocoAggregateReportSettings`<sup>1</sup> |
+| `mergeReports`             | `mergeReports` _TODO_ |
+| _new_                      | `mergedExecutionDataFile` _TODO_ | 
+
+1. See `JacocoReportSettings` below for details.
+1. See `JacocoSourceSettings` below.
+
+#### `JacocoReportSettings`
+
+These can be set for single report using `jacocoReportSettings` and `jacocoAggregateReportSettings` for aggregate reports.
+
+* `withTitle` - replaces `reportTitle` and `aggregateReportTitle`
+* `withThresholds` - replaces `thresholds` and `aggregateThresholds`
+* `withFormats` - replaces `reportFormats`
+* `withFileEncoding` - _new_
+
+eg:
+
+```scala
+jacocoReportSettings := JacocoReportSettings().withTitle("My JaCoCo Report")
+```
+
+#### `JacocoSourceSettings`
+
+These can be set for using `jacocoSourceSettings`.
+
+* `withTabWidth` - replaces `sourceTabWidth`.
+* `withFileEncoding` - replaces `sourceEncoding`.
+
+eg:
+
+```scala
+jacocoSourceSettings := JacocoSourceSettings().withTabWidth(4)
+```
