@@ -22,10 +22,7 @@ enablePlugins(JacocoItPlugin)
 
 ### Configurations
 
-| Old Name          | New Name   |
-| ----------------- | ---------- |
-| `jacoco.Config`   | `Jacoco`   |
-| `itJacoco.Config` | `ItJacoco` |
+These have been removed and the tasks moved to the built in `Test` and `IntegrationTest` configs.
 
 ### Tasks
 
