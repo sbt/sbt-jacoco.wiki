@@ -1,1 +1,0 @@
-[Artefact Name Change](https://github.com/sbt/sbt-jacoco/wiki/Migrating-from-2.x-to-3.x#artefact-name-change)
