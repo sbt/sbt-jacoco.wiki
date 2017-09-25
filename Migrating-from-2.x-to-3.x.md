@@ -10,7 +10,7 @@ The _jacoco4sbt_ project has been renamed to _sbt-jacoco_ and the artefacts rena
 your `plugins.sbt` to:
 
 ```scala
-addSbtPlugin("org.scala-sbt" % "sbt-jacoco" % "3.0.0")
+addSbtPlugin("com.github.sbt" % "sbt-jacoco" % "3.0.1")
 ```
 
 ## Changes to Plugin Loading
