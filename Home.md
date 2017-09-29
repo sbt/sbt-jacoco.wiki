@@ -1,166 +1,210 @@
-# jacoco4sbt - Code Coverage via JaCoCo from within SBT
+# sbt-jacoco - Code Coverage via JaCoCo in sbt
 
-This is an **[sbt](https://github.com/sbt/sbt)** plugin for code coverage analysis via [JaCoCo](http://www.eclemma.org/jacoco/).
+This is an **[sbt](https://github.com/sbt/sbt)** plugin for code coverage analysis via
+[JaCoCo](http://www.eclemma.org/jacoco/). JaCoCo is a Java code coverage library developed by the makers of
+[EclEmma](http://eclemma.org) (thanks, guys!).
 
-**[JaCoCo](http://eclemma.org/jacoco/)** is a Java code coverage library developed by the makers of **[EclEmma](http://eclemma.org)** (thanks, guys!). 
+Why use JaCoCo instead of a different code coverage tool?
 
-Why **JaCoCo**?
-
-* it's **bytecode-based**, so it works for Java and Scala
-* **branch coverage**! (emma and scct have line coverage only)
-* under **active** development (in contrast to emma and cobertura)
+* it's _bytecode-based_, so it works for Java and Scala.
+* _branch coverage_ (emma and scct have line coverage only).
+* under _active_ development (in contrast to emma and cobertura).
 
 ## Usage
 
-Add the plugin dependency to your project's `project/plugins.sbt` or the global `~/.sbt/0.13/plugins/jacoco4sbt.sbt`:
+Install the plugin by adding the following to `project/plugins.sbt`:
 
-    addSbtPlugin("de.johoop" % "jacoco4sbt" % "2.1.6")
+```scala
+addSbtPlugin("com.github.sbt" % "sbt-jacoco" % "<version>")
+```
 
-Add the following your project's `build.sbt` file:
+And then execute the plugin with `sbt jacoco`. This will instrument and run the unit tests and output the coverage
+metrics:
 
-    jacoco.settings
+```
+[info] ------- Jacoco Coverage Report --------
+[info]
+[info] Lines: 66.67% (>= required 0.0%) covered, 2 of 6 missed, OK
+[info] Instructions: 83.54% (>= required 0.0%) covered, 13 of 79 missed, OK
+[info] Branches: 0% (>= required 0.0%) covered, 0 of 0 missed, OK
+[info] Methods: 57.14% (>= required 0.0%) covered, 3 of 7 missed, OK
+[info] Complexity: 57.14% (>= required 0.0%) covered, 3 of 7 missed, OK
+[info] Class: 50% (>= required 0.0%) covered, 2 of 4 missed, OK
+[info]
+[info] Check /home/example/jacoco-test/target/scala-2.11/jacoco/report for detailed report
+```
 
-Now, you can run your tests via **`sbt jacoco:cover`** and will receive a HTML report in the `jacoco/html` subdirectory of your target directory. Or you can run your tests via **`jacoco:test`** and later (as long as you stay in interactive mode) generate a report about them via **`jacoco:report`**.
-
-There's also **`jacoco:check`** which will run your tests and save the coverage data for later use, even in non-interactive mode.
-
-One caveat though: As you may have noticed, this plugin works in its own configuration, which is based on the `test` configuration. So, any settings you would normally define in the `test` configuration, you have to also define in the `jacoco` configuration for the plugin to work as expected.
-
-One specific example of this is the `parallelExecution` setting, which gets set to `false` in the `test` configuration by the Play framework. However, the Play framework does not know about your using the JaCoCo plugin, of course. So you have to manually set that setting to `false` in the `jacoco` configuration:
-
-    parallelExecution in jacoco.Config := false
-
-You can check the value of this setting (or any others) in interactive mode using
-
-    jacoco:parallelExecution
+A detailed HTML report will also be generated in the directory shown that includes line level details of coverage.
 
 ## Integration Testing
 
-For integration testing, add the following line to your project's `build.sbt` file:
+For integration testing enable the the plugin using:
 
-    itJacoco.settings
+```scala
+enablePlugins(JacocoItPlugin)
+```
 
-This will create an additional configuration `it-jacoco`, which can be used exactly like the `jacoco` configuration, only that it is based on SBT's `it` configuration for integration testing. All the caveats from the section above apply here, too.
+You will also need to remove the following lines from your config if you have them:
 
-There's one additional task defined in `it-jacoco`: Via `it-jacoco:merge`, you can explicitly merge the unit and integration test coverage data files. By default, this is done automatically, as long as you do not explicitly switch it off via the `merge-reports` setting (see below).
+```scala
+configs(IntegrationTest)
+Defaults.itSettings
+```
 
-In order to receive a combined coverage report (with the default `it-jacoco:merge-reports`), the full workflow would be:
+(this is due to a limitation in SBT where it's difficult for plugins to configure themselves for integration tests).
 
-    jacoco:check
-    itJacoco:cover
+Once you have enabled the integration test plugin you will be able to cover the integration tests using `sbt it:jacoco`.
+Unit and integration tests will get merged automatically leaving you with the following reports:
 
-For more information about integration testing in SBT, see [here](http://www.scala-sbt.org/release/docs/Detailed-Topics/Testing.html).
+* `target/scala-2.10/jacoco/report/test/html/index.html`
+* `target/scala-2.10/jacoco/report/it/html/index.html`
+* `target/scala-2.10/jacoco/report/merged/html/index.html`
+
+## Multi-Project Builds
+
+_TODO_
 
 ## Tasks
 
-All tasks have to be defined within the `jacoco` or `it-jacoco` configuration. This means a prefix of `jacoco:` or `itJacoco:` in the interactive shell, or adding `in jacoco.Config` or `in itJacoco.Config` in your build file.
+### `jacoco`
 
-### `clean`
+Run the unit tests, save coverage data and generate coverage reports. This combines `jacocoCheck` and `jacocoReport`.
 
-Cleans the JaCoCo output directory selectively.
+### `jacocoCheck`
 
-### `test`
+Run the unit tests and save coverage data.
 
-Runs the tests while collecting coverage data in-memory. 
+### `jacocoReport`
 
-> Note: this is only useful in interactive-mode! It does not store the collected data in a file.
+Generate coverage reports.
 
-### `check`
+### `jacocoAggregate`
 
-Runs the tests while collecting coverage data, and then dumps the collected data to a file in the JaCoCo output directory.
+Runs `jacoco` and aggregates the coverage reports. This combines `jacoco` and `jacocoAggregateReport`.
 
-### `report`
+### `jacocoAggregateReport`
 
-Creates a report from collected coverage data.
+Aggregate previously run coverage reports.
 
-### `cover`
+### `jacocoMergeData` _(integration test only)_
 
-This is the all-in-one task: Runs the tests while collecting coverage data, dumps it to a file and then creates a coverage report from it.
+Merge the coverage data saved from `jacocoCheck` and `it:jacocoCheck`. This is only needed if `jacoco` is run _after_
+`it:jacoco`.
 
+### `jacocoMergedReport` _(integration test only)_
 
-## Tasks (Integration Test only)
-
-The following task is additionally available in the `it-jacoco` configuration.
-
-### `merge`
-
-Explicitly merges the JaCoCo coverage data files from the unit test and integration test output directories (if available).
+Merge the coverage reports saved from `jacocoReport` and `it:jacocoReport`. This is only needed if `jacoco` is run
+_after_ `it:jacoco`.
 
 ## Settings
 
-All settings have to be defined within the `jacoco` or `it-jacoco` configuration. This means a prefix of `jacoco:` or `itJacoco:` in the interactive shell, or adding `in jacoco.Config` or `in itJacoco.Config` in your build file.
+### `jacocoDirectory`
 
-Here's an example setting (generate the report as xml as well as html):
-
-    jacoco.reportFormats in jacoco.Config := Seq(
-      XMLReport(encoding = "utf-8"), 
-      ScalaHTMLReport(withBranchCoverage = true))
-
-### `outputDirectory`
-
-* *Description:* Base directory for JaCoCo execution data and reports.
+* *Description:* Where JaCoCo should store its execution data and reports.
 * *Accepts:* `java.io.File`
-* *Default:* `crossTarget / "jacoco"` (or `crossTarget / "it-jacoco"` for integration testing)
+* *Default:* `crossTarget / "jacoco"`
 
-### `reportFormats`
+### `jacocoReportDirectory`
 
-* *Description:* Determines what types of reports to generate.
-* *Accepts:* `Seq[de.johoop.jacoco4sbt.{HTML, ScalaHTML, XML, CSV}Report]`
-* *Default:* `Seq(ScalaHTMLReport(encoding = "utf-8", withBranchCoverage = false))`
+* *Description:* Where JaCoCo should output reports to.
+* *Accepts:* `java.io.File`
+* *Default:* `jacocoDirectory / "report"`
 
-`{HTML, XML, CSV}Report` are case classes optionally accepting the additional parameter `encoding` (defaults to `"utf-8"`).
+### `jacocoDataFile`
 
-### `includes`
+* *Description:* Execution data output file.
+* *Accepts:* `java.io.File`
+* *Default:* `jacocoDirectory / "data" / "jacoco.exec"`
 
-* *Description:* Glob patterns specifying which class files to cover. The pattern is based on file paths, not on package/class names; `excludes` override `includes`
+### `jacocoSourceSettings`
+
+* *Description:* Input source code settings (encoding etc) for reporting.
+* *Accepts:* `JacocoSourceSettings`
+* *Default:* `JacocoSourceSettings(2, "utf-8")`
+
+`JacocoSourceSettings` parameters:
+
+* `tabWidth`: tab width of source files.
+* `fileEncoding`: file encoding of source files.
+
+### `jacocoReportSettings`
+
+* *Description:* Settings for JaCoCo report (format, title etc).
+* *Accepts:* `JacocoReportSettings`
+* *Default:* `JacocoReportSettings("Jacoco Coverage Report", None, JacocoThresholds(),
+    Seq(JacocoReportFormats.ScalaHTML), "utf-8")`
+
+Note: `jacocoReportSettings` for integration tests has a title of "Jacoco Integration Test Coverage Report".
+
+`JacocoReportSettings` parameters:
+
+* `title`: title of the report.
+* `subDirectory`: sub-directory under `jacocoReportDirectory` to store the report.
+* `thresholds`: required coverage levels.
+* `formats`: list of report fomats to use:
+    * `JacocoReportFormats.ScalaHTML`
+    * `JacocoReportFormats.HTML
+    * `JacocoReportFormats.XML`
+    * `JacocoReportFormats.CSV`
+* `fileEncoding`: file encoding to use for reports.
+
+### `jacocoAggregateReportSettings`
+
+* *Description:* Settings for aggregate JaCoCo report (format, title etc).
+* *Accepts:* `JacocoReportSettings`
+* *Default:* `JacocoReportSettings("Jacoco Merged Coverage Report", None, JacocoThresholds(),
+    Seq(JacocoReportFormats.ScalaHTML), "utf-8")`
+
+### `jacocoIncludes`
+
+* *Description:* Glob patterns specifying which classes to cover.
 * *Accepts:* `Seq[String]`
-* *Default:* `Seq("*")` (all classes included)
-  
-### `excludes`
+* *Default:* all classes
 
-* *Description:* Glob patterns specifying which class files *not* to cover; `excludes` override `includes`
+Note: `jacocoExcludes` overrides `jacocoIncludes`.
+
+### `jacocoExcludes`
+
+* *Description:* Glob patterns specifying which classes not to cover.
 * *Accepts:* `Seq[String]`
-* *Default:* `Seq()` (no classes excluded)
-  
-### `reportTitle`
+* *Default:* none
 
-* *Description:* Title of the JaCoCo report to generate.
-* *Accepts:* `String`
-* *Default:* `"JaCoCo Coverage Report"`
+### `jacocoInstrumentedDirectory`
 
-### `sourceTabWidth`
+* *Description:* Directory containing the instrumented classes.
+* *Accepts:* `java.io.File`
+* *Default:* `jacocoDirectory / "instrumented-classes"`
 
-* *Description:* How many spaces tabs in the source code should be converted to for the JaCoCo report.
-* *Accepts:* `Int`
-* *Default:* `2`
+### `jacocoMergedDataFile` _(integration test only)_
 
-### `sourceEncoding`
+* *Description:* Execution data file contain unit test and integration test data.
+* *Accepts:* `java.io.File`
+* *Default:* `jacocoDirectory / "jacoco-it.exec"`
 
-* *Description:* File encoding of the source files.
-* *Accepts:* `Any valid encodings (as strings)`
-* *Default:* `"utf-8"`
+### `jacocoMergedReportSettings` _(integration test only)_
 
-## Settings (Integration Test only)
+* *Description:* Settings for merged JaCoCo report (format, title etc).
+* *Accepts:* `JacocoReportSettings`
+* *Default:* JacocoReportSettings("Jacoco Merged Coverage Report", None, JacocoThresholds(),
+    Seq(JacocoReportFormats.ScalaHTML), "utf-8")`
 
-The following additional settings are only available in the `it-jacoco` configuration.
+### `jacocoAutoMerge` _(integration test only)_
 
-### `mergeReports`
-
-* *Description:* Whether to merge unit and integration test coverage reports.
+* *Description:* whether to merge the unittest and integration test reports.
 * *Accepts:* `Boolean`
 * *Default:* `true`
 
 ## Contributors
 
-Many thanks to 
+Many thanks to
 [Alexey Pismenskiy](https://github.com/apismensky),
 [Andreas Flierl](https://bitbucket.org/asflierl),
 [Jason Zaugg](https://github.com/retronym),
 [Joost den Boer](https://bitbucket.org/diversit) and
-[Patrick Mahoney](https://bitbucket.org/paddymahoney) 
+[Patrick Mahoney](https://bitbucket.org/paddymahoney)
 for their awesome contributions!
-
 
 ## License
 
-This program and the accompanying materials are made available under the terms of the **Eclipse Public License v1.0** which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
+This program and the accompanying materials are made available under the terms of the **Eclipse Public License v1.0**
+which accompanies this distribution, and is available at http://www.eclipse.org/legal/epl-v10.html
